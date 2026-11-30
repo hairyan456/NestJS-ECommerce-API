@@ -343,6 +343,7 @@ model SKU {
   updatedAt DateTime  @updatedAt
 
   @@index([deletedAt])
+  @@index([productId])
 }
 
 model Brand {
@@ -399,6 +400,8 @@ model CartItem {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }
 
 model ProductSKUSnapshot {
