@@ -3,8 +3,8 @@ import {
   GetProductTranslationDetailResType,
   CreateProductTranslationBodyType,
   UpdateProductTranslationBodyType,
-  ProductTranslationType,
 } from 'src/routes/product/product-translation/product-translation.model';
+import { ProductTranslationType } from 'src/shared/models/shared-product-translation.model';
 import { PrismaService } from 'src/shared/services/prisma.service';
 
 @Injectable()
