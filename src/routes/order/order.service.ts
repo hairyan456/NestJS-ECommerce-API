@@ -14,4 +14,12 @@ export class OrderService {
     const result = await this.orderRepo.create(userId, body);
     return result;
   }
+
+  cancel(userId: number, orderId: number) {
+    return this.orderRepo.cancel(userId, orderId);
+  }
+
+  detail(userId: number, orderId: number) {
+    return this.orderRepo.detail(userId, orderId);
+  }
 }
