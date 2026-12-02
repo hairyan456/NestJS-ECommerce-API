@@ -1,6 +1,11 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { ZodSerializerDto } from 'nestjs-zod';
-import { GetOrderListQueryDTO, GetOrderListResDTO } from 'src/routes/order/order.dto';
+import {
+  CreateOrderBodyDTO,
+  CreateOrderResDTO,
+  GetOrderListQueryDTO,
+  GetOrderListResDTO,
+} from 'src/routes/order/order.dto';
 import { OrderService } from 'src/routes/order/order.service';
 import { User } from 'src/shared/decorators/user.decorator';
 
@@ -12,5 +17,11 @@ export class OrderController {
   @ZodSerializerDto(GetOrderListResDTO)
   getCart(@User('userId') userId: number, @Query() query: GetOrderListQueryDTO) {
     return this.orderService.list(userId, query);
+  }
+
+  @Post()
+  @ZodSerializerDto(CreateOrderResDTO)
+  create(@User('userId') userId: number, @Body() body: CreateOrderBodyDTO) {
+    return this.orderService.create(userId, body);
   }
 }
