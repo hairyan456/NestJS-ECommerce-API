@@ -24,9 +24,20 @@ import { ProductTranslationModule } from 'src/routes/product/product-translation
 import { CartModule } from 'src/routes/cart/cart.module';
 import { OrderModule } from 'src/routes/order/order.module';
 import { PaymentModule } from 'src/routes/payment/payment.module';
+import { BullModule } from '@nestjs/bullmq';
 
 @Module({
   imports: [
+    BullModule.forRoot({
+      connection: {
+        // host: 'localhost',
+        // port: 6379,
+        host: 'guide-microquiet-spoon-38942.db.redis.io',
+        port: 17216,
+        username: 'default',
+        password: 'ZPKwuu1VIvmq35SGW4ZwE9meqKGxPBz2',
+      },
+    }),
     I18nModule.forRoot({
       fallbackLanguage: 'en',
       loaderOptions: {
