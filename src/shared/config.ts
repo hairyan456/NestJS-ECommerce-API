@@ -19,7 +19,7 @@ const configSchema = z.object({
   ACCESS_TOKEN_EXPIRES_IN: z.string().min(1, { message: 'ACCESS_TOKEN_EXPIRES_IN là bắt buộc' }),
   REFRESH_TOKEN_EXPIRES_IN: z.string().min(1, { message: 'REFRESH_TOKEN_EXPIRES_IN là bắt buộc' }),
   REFRESH_TOKEN_SECRET: z.string().min(1, { message: 'REFRESH_TOKEN_SECRET là bắt buộc' }),
-  SECRET_API_KEY: z.string().min(1, { message: 'SECRET_API_KEY là bắt buộc' }),
+  PAYMENT_API_KEY: z.string().min(1, { message: 'PAYMENT_API_KEY là bắt buộc' }),
   ADMIN_NAME: z.string(),
   ADMIN_EMAIL: z.string(),
   ADMIN_PASSWORD: z.string(),

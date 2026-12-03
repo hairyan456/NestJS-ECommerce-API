@@ -4,7 +4,7 @@ import { HashingService } from './services/hashing.service';
 import { TokenService } from './services/token.service';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthGuard } from './guards/auth.guard';
-import { APIKeyGuard } from './guards/api-key.guard';
+import { PaymentAPIKeyGuard } from './guards/payment-api-key.guard';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthenticationGuard } from './guards/authentication.guard';
 import { EmailService } from './services/email.service';
@@ -21,7 +21,7 @@ import { S3Service } from 'src/shared/services/s3.service';
     TokenService,
     EmailService,
     AuthGuard,
-    APIKeyGuard,
+    PaymentAPIKeyGuard,
     SharedUserRepository,
     SharedRoleRepository,
     S3Service,

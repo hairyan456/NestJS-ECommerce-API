@@ -2,7 +2,7 @@ import { Injectable, CanActivate, ExecutionContext, UnauthorizedException, HttpE
 import { Reflector } from '@nestjs/core';
 import { AUTH_TYPE_KEY, AuthTypeDecoratorPayload } from '../decorators/auth.decorator';
 import { AuthGuard } from './auth.guard';
-import { APIKeyGuard } from './api-key.guard';
+import { PaymentAPIKeyGuard } from './payment-api-key.guard';
 import { AuthType, ConditionGuard } from '../constants/auth.constant';
 
 @Injectable()
@@ -12,11 +12,11 @@ export class AuthenticationGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly accessTokenGuard: AuthGuard,
-    private readonly apiKeyGuard: APIKeyGuard,
+    private readonly paymentApiKeyGuard: PaymentAPIKeyGuard,
   ) {
     this.authTypeGuardMap = {
       [AuthType.Bearer]: this.accessTokenGuard,
-      [AuthType.APIKey]: this.apiKeyGuard,
+      [AuthType.PaymentAPIKey]: this.paymentApiKeyGuard,
       [AuthType.None]: { canActivate: () => true },
     };
   }

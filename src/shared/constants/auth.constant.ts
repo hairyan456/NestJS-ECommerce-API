@@ -4,7 +4,7 @@ export const REQUEST_ROLE_PERMISSIONS_KEY = 'role_permissions';
 export const AuthType = {
   Bearer: 'Bearer',
   None: 'None',
-  APIKey: 'APIKey',
+  PaymentAPIKey: 'PaymentAPIKey',
 } as const;
 
 export type TAuthType = (typeof AuthType)[keyof typeof AuthType];
