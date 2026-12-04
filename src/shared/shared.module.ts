@@ -11,6 +11,7 @@ import { EmailService } from './services/email.service';
 import { SharedUserRepository } from './repositories/shared-user.repo';
 import { SharedRoleRepository } from 'src/shared/repositories/shared-role.repo';
 import { S3Service } from 'src/shared/services/s3.service';
+import { SharedPaymentRepository } from 'src/shared/repositories/shared-payment.repo';
 
 @Global()
 @Module({
@@ -24,6 +25,7 @@ import { S3Service } from 'src/shared/services/s3.service';
     PaymentAPIKeyGuard,
     SharedUserRepository,
     SharedRoleRepository,
+    SharedPaymentRepository,
     S3Service,
     {
       provide: APP_GUARD,
@@ -37,6 +39,7 @@ import { S3Service } from 'src/shared/services/s3.service';
     EmailService,
     SharedUserRepository,
     SharedRoleRepository,
+    SharedPaymentRepository,
     S3Service,
   ],
 })
