@@ -27,3 +27,7 @@ export const generateRandomFileName = (fileName: string) => {
   const ext = path.extname(fileName);
   return `${uuidv4()}${ext}`;
 };
+
+export const generateCancelPaymentJobId = (paymentId: number) => {
+  return `paymentId-${paymentId}`;
+};

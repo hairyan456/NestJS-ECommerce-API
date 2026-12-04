@@ -129,7 +129,7 @@ export class OrderRepo {
     }
 
     // 5. Tạo order và xóa cartItem trong transaction để đảm bảo tính toàn vẹn dữ liệu
-    const orders = await this.prismaService.$transaction(async (tx) => {
+    const [paymentId, orders] = await this.prismaService.$transaction(async (tx) => {
       const payment = await tx.payment.create({
         data: {
           status: PaymentStatus.PENDING,
@@ -201,9 +201,10 @@ export class OrderRepo {
         ),
       );
       const [orders] = await Promise.all([orders$, cartItem$, sku$]);
-      return orders;
+      return [payment.id, orders];
     });
     return {
+      paymentId,
       orders,
     };
   }
