@@ -36,6 +36,7 @@ const configSchema = z.object({
   AWS_ACCESS_KEY: z.string(),
   AWS_SECRET_ACCESS_KEY: z.string(),
   AWS_S3_BUCKET_NAME: z.string(),
+  REDIS_URL: z.string().min(1, { message: 'REDIS_URL là bắt buộc' }),
 });
 
 const configServer = configSchema.safeParse(process.env);

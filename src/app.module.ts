@@ -26,6 +26,7 @@ import { OrderModule } from 'src/routes/order/order.module';
 import { PaymentModule } from 'src/routes/payment/payment.module';
 import { BullModule } from '@nestjs/bullmq';
 import { PaymentConsumer } from 'src/queues/payment.consumer';
+import envConfig from 'src/shared/config';
 
 @Module({
   imports: [
@@ -33,10 +34,9 @@ import { PaymentConsumer } from 'src/queues/payment.consumer';
       connection: {
         // host: 'localhost',
         // port: 6379,
-        host: 'guide-microquiet-spoon-38942.db.redis.io',
-        port: 17216,
-        username: 'default',
-        password: 'ZPKwuu1VIvmq35SGW4ZwE9meqKGxPBz2',
+
+        // redis_cli
+        url: envConfig.REDIS_URL,
       },
     }),
     I18nModule.forRoot({
