@@ -6,7 +6,6 @@ import { OrderStatus } from 'src/shared/constants/order.constant';
 import { PREFIX_PAYMENT_CODE } from 'src/shared/constants/other.constant';
 import { PaymentStatus } from 'src/shared/constants/payment.constant';
 import { OrderIncludeProductSKUSnapshotType } from 'src/shared/models/shared-order.model';
-import { MessageResType } from 'src/shared/models/shared-response.model';
 import { PrismaService } from 'src/shared/services/prisma.service';
 
 @Injectable()
@@ -25,7 +24,7 @@ export class PaymentRepo {
     }, 0);
   }
 
-  async receiver(body: WebhookPaymentBodyType): Promise<MessageResType> {
+  async receiver(body: WebhookPaymentBodyType): Promise<number> {
     // 1. Thêm thông tin giao dịch vào DB
     // Tham khảo: https://docs.sepay.vn/lap-trinh-webhooks.html
     let amountIn = 0;
@@ -43,7 +42,7 @@ export class PaymentRepo {
     if (paymentTransaction) {
       throw new BadRequestException('Transaction already exists');
     }
-    await this.prismaService.$transaction(async (tx) => {
+    const userId = await this.prismaService.$transaction(async (tx) => {
       await tx.paymentTransaction.create({
         data: {
           id: body.id,
@@ -84,6 +83,7 @@ export class PaymentRepo {
       if (!payment) {
         throw new BadRequestException(`Cannot find payment with id ${paymentId}`);
       }
+      const userId = payment.orders[0].userId;
       const { orders } = payment;
       const totalPrice = this.getTotalPrice(orders as any);
       if (totalPrice !== body.transferAmount) {
@@ -112,11 +112,9 @@ export class PaymentRepo {
         }),
         this.paymentProducer.removeJob(paymentId),
       ]);
-      return paymentId;
+      return userId;
     });
 
-    return {
-      message: 'Payment processed successfully',
-    };
+    return userId;
   }
 }
