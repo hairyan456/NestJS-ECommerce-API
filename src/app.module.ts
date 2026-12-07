@@ -27,6 +27,7 @@ import { PaymentModule } from 'src/routes/payment/payment.module';
 import { BullModule } from '@nestjs/bullmq';
 import { PaymentConsumer } from 'src/queues/payment.consumer';
 import envConfig from 'src/shared/config';
+import { WebsocketModule } from 'src/websockets/websocket.module';
 
 @Module({
   imports: [
@@ -67,6 +68,7 @@ import envConfig from 'src/shared/config';
     CartModule,
     OrderModule,
     PaymentModule,
+    WebsocketModule,
   ],
   controllers: [AppController],
   providers: [
