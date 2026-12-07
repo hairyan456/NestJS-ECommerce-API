@@ -12,6 +12,7 @@ import { SharedUserRepository } from './repositories/shared-user.repo';
 import { SharedRoleRepository } from 'src/shared/repositories/shared-role.repo';
 import { S3Service } from 'src/shared/services/s3.service';
 import { SharedPaymentRepository } from 'src/shared/repositories/shared-payment.repo';
+import { SharedWebsocketRepository } from 'src/shared/repositories/shared-websocket.repo';
 
 @Global()
 @Module({
@@ -26,6 +27,7 @@ import { SharedPaymentRepository } from 'src/shared/repositories/shared-payment.
     SharedUserRepository,
     SharedRoleRepository,
     SharedPaymentRepository,
+    SharedWebsocketRepository,
     S3Service,
     {
       provide: APP_GUARD,
@@ -40,6 +42,7 @@ import { SharedPaymentRepository } from 'src/shared/repositories/shared-payment.
     SharedUserRepository,
     SharedRoleRepository,
     SharedPaymentRepository,
+    SharedWebsocketRepository,
     S3Service,
   ],
 })
