@@ -14,7 +14,10 @@ async function bootstrap() {
     credentials: true, // cho phép Client - Server trao đổi qua cookies
   });
 
-  app.useWebSocketAdapter(new WebsocketAdapter(app));
+  const websocketAdapter = new WebsocketAdapter(app);
+  await websocketAdapter.connectToRedis();
+
+  app.useWebSocketAdapter(websocketAdapter);
 
   await app.listen(envConfig.PORT);
 }
