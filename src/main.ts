@@ -4,9 +4,13 @@ import envConfig from './shared/config';
 import { WebsocketAdapter } from 'src/websockets/websocket.adapter';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { patchNestJsSwagger } from 'nestjs-zod';
+import { NestExpressApplication } from '@nestjs/platform-express';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Trust proxy
+  app.set('trust proxy', 'loopback'); // cần thiết khi deploy
 
   // CORS
   app.enableCors({
