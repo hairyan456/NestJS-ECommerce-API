@@ -31,6 +31,8 @@ import { WebsocketModule } from 'src/websockets/websocket.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { ThrottlerBehindProxyGuard } from 'src/shared/guards/throttler-behind-proxy.guard';
 import { ReviewModule } from 'src/routes/review/review.module';
+import { ScheduleModule } from '@nestjs/schedule';
+import { RemoveRefreshTokenCronjob } from 'src/cronjobs/remove-refresh-token.cronjob';
 
 @Module({
   imports: [
@@ -68,6 +70,7 @@ import { ReviewModule } from 'src/routes/review/review.module';
         },
       ],
     }),
+    ScheduleModule.forRoot(),
 
     SharedModule,
     AuthModule,
@@ -113,6 +116,7 @@ import { ReviewModule } from 'src/routes/review/review.module';
       useClass: ThrottlerBehindProxyGuard,
     },
     PaymentConsumer,
+    RemoveRefreshTokenCronjob,
   ],
 })
 export class AppModule {}
