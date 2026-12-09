@@ -37,7 +37,6 @@ export class AuthService {
 
   private async validateVerificationCode({
     email,
-    code,
     type,
   }: {
     email: string;
@@ -46,9 +45,8 @@ export class AuthService {
   }) {
     // kiểm tra xem OTP đã được gửi qua mail chưa:
     const verificationCode = await this.authRepository.findUniqueVerificationCode({
-      email_code_type: {
+      email_type: {
         email,
-        code,
         type,
       },
     });
@@ -92,9 +90,8 @@ export class AuthService {
           roleId: clientRoleId,
         }),
         this.authRepository.deleteVerificationCode({
-          email_code_type: {
+          email_type: {
             email: body.email,
-            code: body.code,
             type: TypeOfVerificationCode.REGISTER,
           },
         }),
@@ -324,9 +321,8 @@ export class AuthService {
     await Promise.all([
       this.sharedUserRepository.update({ id: findUser.id }, { password: hashedPassword, updatedById: findUser.id }),
       this.authRepository.deleteVerificationCode({
-        email_code_type: {
+        email_type: {
           email,
-          code,
           type: TypeOfVerificationCode.FORGOT_PASSWORD,
         },
       }),
