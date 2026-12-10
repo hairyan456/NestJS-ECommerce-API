@@ -34,6 +34,7 @@ import { ReviewModule } from 'src/routes/review/review.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { RemoveRefreshTokenCronjob } from 'src/cronjobs/remove-refresh-token.cronjob';
 import { CacheModule } from '@nestjs/cache-manager';
+import { createKeyv } from '@keyv/redis';
 
 @Module({
   imports: [
@@ -72,8 +73,14 @@ import { CacheModule } from '@nestjs/cache-manager';
       ],
     }),
     ScheduleModule.forRoot(),
-    CacheModule.register({
+    // Redis Caching thay vì In-Memory cache
+    CacheModule.registerAsync({
       isGlobal: true,
+      useFactory: () => {
+        return {
+          stores: [createKeyv(envConfig.REDIS_URL)],
+        };
+      },
     }),
 
     SharedModule,
