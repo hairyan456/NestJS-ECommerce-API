@@ -6,13 +6,15 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { patchNestJsSwagger } from 'nestjs-zod';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
-import { ConsoleLogger } from '@nestjs/common';
-import { LoggingInterceptor } from 'src/shared/interceptor/logging.interceptor';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-    logger: new ConsoleLogger({}),
-  });
+  // const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+  //   bufferLogs: true,
+  // });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Logger with Pino (muốn ghi log vào file thì ON lại code)
+  // app.useLogger(app.get(Logger));
 
   // Trust proxy
   app.set('trust proxy', 'loopback'); // cần thiết khi deploy
@@ -28,8 +30,8 @@ async function bootstrap() {
   // Helmet
   app.use(helmet());
 
-  // Global Logging
-  app.useGlobalInterceptors(new LoggingInterceptor());
+  // Global Logging  (nếu cần log body mỗi khi gọi API thì ON lại)
+  // app.useGlobalInterceptors(new LoggingInterceptor());
 
   // Swagger
   patchNestJsSwagger(); // cho nestjs-zod
