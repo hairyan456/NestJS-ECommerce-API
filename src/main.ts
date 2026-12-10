@@ -6,9 +6,13 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { patchNestJsSwagger } from 'nestjs-zod';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
+import { ConsoleLogger } from '@nestjs/common';
+import { LoggingInterceptor } from 'src/shared/interceptor/logging.interceptor';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    logger: new ConsoleLogger({}),
+  });
 
   // Trust proxy
   app.set('trust proxy', 'loopback'); // cần thiết khi deploy
@@ -23,6 +27,9 @@ async function bootstrap() {
 
   // Helmet
   app.use(helmet());
+
+  // Global Logging
+  app.useGlobalInterceptors(new LoggingInterceptor());
 
   // Swagger
   patchNestJsSwagger(); // cho nestjs-zod
