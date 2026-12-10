@@ -33,6 +33,7 @@ import { ThrottlerBehindProxyGuard } from 'src/shared/guards/throttler-behind-pr
 import { ReviewModule } from 'src/routes/review/review.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { RemoveRefreshTokenCronjob } from 'src/cronjobs/remove-refresh-token.cronjob';
+import { CacheModule } from '@nestjs/cache-manager';
 
 @Module({
   imports: [
@@ -71,6 +72,9 @@ import { RemoveRefreshTokenCronjob } from 'src/cronjobs/remove-refresh-token.cro
       ],
     }),
     ScheduleModule.forRoot(),
+    CacheModule.register({
+      isGlobal: true,
+    }),
 
     SharedModule,
     AuthModule,
