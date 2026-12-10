@@ -1,15 +1,20 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { RoleRepo } from 'src/routes/role/role.repo';
 import { CreateRoleBodyType, GetRolesQueryType, UpdateRoleBodyType } from 'src/routes/role/role.model';
 import { isNotFoundPrismaError, isUniqueConstraintPrismaError } from 'src/shared/helpers';
 import { RoleAlreadyExistsException } from 'src/routes/role/role.error';
 import { RoleName } from 'src/shared/constants/role.constant';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { type Cache } from 'cache-manager';
 
 const BASE_ROLE_NAMES: string[] = [RoleName.ADMIN, RoleName.CLIENT, RoleName.SELLER];
 
 @Injectable()
 export class RoleService {
-  constructor(private roleRepo: RoleRepo) {}
+  constructor(
+    private roleRepo: RoleRepo,
+    @Inject(CACHE_MANAGER) private cacheManager: Cache,
+  ) {}
 
   async list(pagination: GetRolesQueryType) {
     const data = await this.roleRepo.list(pagination);
@@ -55,12 +60,12 @@ export class RoleService {
   async update({ id, data, updatedById }: { id: number; data: UpdateRoleBodyType; updatedById: number }) {
     try {
       await this.verifyRole(id);
-
       const updatedRole = await this.roleRepo.update({
         id,
         updatedById,
         data,
       });
+      await this.cacheManager.del(`role:${updatedRole.id}`);
       return updatedRole;
     } catch (error) {
       if (isNotFoundPrismaError(error)) {
@@ -76,11 +81,11 @@ export class RoleService {
   async delete({ id, deletedById }: { id: number; deletedById: number }) {
     try {
       await this.verifyRole(id);
-
       await this.roleRepo.delete({
         id,
         deletedById,
       });
+      await this.cacheManager.del(`role:${id}`);
       return {
         message: 'Delete successfully',
       };

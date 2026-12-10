@@ -70,7 +70,7 @@ export class PermissionRepo {
     id: number;
     updatedById: number;
     data: UpdatePermissionBodyType;
-  }): Promise<PermissionType> {
+  }): Promise<PermissionType & { roles: { id: number }[] }> {
     return this.prismaService.permission.update({
       where: {
         id,
@@ -80,14 +80,23 @@ export class PermissionRepo {
         ...data,
         updatedById,
       },
+      include: {
+        roles: true,
+      },
     }) as any;
   }
 
-  delete({ id, deletedById }: { id: number; deletedById: number }, isHard?: boolean): Promise<PermissionType> {
+  delete(
+    { id, deletedById }: { id: number; deletedById: number },
+    isHard?: boolean,
+  ): Promise<PermissionType & { roles: { id: number }[] }> {
     return isHard
       ? (this.prismaService.permission.delete({
           where: {
             id,
+          },
+          include: {
+            roles: true,
           },
         }) as any)
       : (this.prismaService.permission.update({
@@ -98,6 +107,9 @@ export class PermissionRepo {
           data: {
             deletedAt: new Date(),
             deletedById,
+          },
+          include: {
+            roles: true,
           },
         }) as any);
   }

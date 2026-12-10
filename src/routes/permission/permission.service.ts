@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { PermissionRepo } from 'src/routes/permission/permission.repo';
 import {
   CreatePermissionBodyType,
@@ -7,10 +7,15 @@ import {
 } from 'src/routes/permission/permission.model';
 import { isNotFoundPrismaError, isUniqueConstraintPrismaError } from 'src/shared/helpers';
 import { PermissionAlreadyExistsException } from 'src/routes/permission/permission.error';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { type Cache } from 'cache-manager';
 
 @Injectable()
 export class PermissionService {
-  constructor(private permissionRepo: PermissionRepo) {}
+  constructor(
+    private permissionRepo: PermissionRepo,
+    @Inject(CACHE_MANAGER) private cacheManager: Cache,
+  ) {}
 
   async list(pagination: GetPermissionsQueryType) {
     const data = await this.permissionRepo.list(pagination);
@@ -46,6 +51,8 @@ export class PermissionService {
         updatedById,
         data,
       });
+      const { roles } = permission;
+      await this.deleteCachedRole(roles);
       return permission;
     } catch (error) {
       if (isNotFoundPrismaError(error)) {
@@ -60,7 +67,9 @@ export class PermissionService {
 
   async delete({ id, deletedById }: { id: number; deletedById: number }) {
     try {
-      await this.permissionRepo.delete({ id, deletedById });
+      const permission = await this.permissionRepo.delete({ id, deletedById });
+      const { roles } = permission;
+      await this.deleteCachedRole(roles);
       return {
         message: 'Delete successfully',
       };
@@ -71,5 +80,14 @@ export class PermissionService {
 
       throw error;
     }
+  }
+
+  deleteCachedRole(roles: { id: number }[]) {
+    return Promise.all(
+      roles.map((role) => {
+        const cacheKey = `role:${role.id}`;
+        return this.cacheManager.del(cacheKey);
+      }),
+    );
   }
 }
