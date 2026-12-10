@@ -5,6 +5,7 @@ import { WebsocketAdapter } from 'src/websockets/websocket.adapter';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { patchNestJsSwagger } from 'nestjs-zod';
 import { NestExpressApplication } from '@nestjs/platform-express';
+import helmet from 'helmet';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -19,6 +20,9 @@ async function bootstrap() {
     preflightContinue: false,
     credentials: true, // cho phép Client - Server trao đổi qua cookies
   });
+
+  // Helmet
+  app.use(helmet());
 
   // Swagger
   patchNestJsSwagger(); // cho nestjs-zod
