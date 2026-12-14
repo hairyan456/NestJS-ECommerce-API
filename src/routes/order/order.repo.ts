@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { OrderStatus, PaymentStatus, Prisma } from '@prisma/client';
 import {
   NotFoundCartItemException,
@@ -72,20 +72,20 @@ export class OrderRepo {
     // 6. Xóa cartItem
     const [paymentId, orders] = await this.prismaService.$transaction(async (tx) => {
       const allBodyCartItemIds = body.map((item) => item.cartItemIds).flat();
-      const cartItemsForSKUId = await this.prismaService.cartItem.findMany({
-        where: {
-          id: {
-            in: allBodyCartItemIds,
-          },
-          userId,
-        },
-        select: {
-          skuId: true,
-        },
-      });
-      const skuIds = cartItemsForSKUId.map((cartItem) => cartItem.skuId);
-      // LOCK SKU
-      await tx.$queryRaw`SELECT * FROM "SKU" WHERE id IN (${Prisma.join(skuIds)}) FOR UPDATE`;
+      // const cartItemsForSKUId = await this.prismaService.cartItem.findMany({
+      //   where: {
+      //     id: {
+      //       in: allBodyCartItemIds,
+      //     },
+      //     userId,
+      //   },
+      //   select: {
+      //     skuId: true,
+      //   },
+      // });
+      // const skuIds = cartItemsForSKUId.map((cartItem) => cartItem.skuId);
+      // // LOCK SKU
+      // await tx.$queryRaw`SELECT * FROM "SKU" WHERE id IN (${Prisma.join(skuIds)}) FOR UPDATE`;
       const cartItems = await tx.cartItem.findMany({
         where: {
           id: {
@@ -154,74 +154,84 @@ export class OrderRepo {
           status: PaymentStatus.PENDING,
         },
       });
-      const orders$ = Promise.all(
-        body.map((item) =>
-          tx.order.create({
-            data: {
-              userId,
-              status: OrderStatus.PENDING_PAYMENT,
-              receiver: item.receiver,
-              createdById: userId,
-              shopId: item.shopId,
-              paymentId: payment.id,
-              items: {
-                create: item.cartItemIds.map((cartItemId) => {
-                  const cartItem = cartItemMap.get(cartItemId)!;
-                  return {
-                    productName: cartItem.sku.product.name,
-                    skuPrice: cartItem.sku.price,
-                    image: cartItem.sku.image,
-                    skuId: cartItem.sku.id,
-                    skuValue: cartItem.sku.value,
-                    quantity: cartItem.quantity,
-                    productId: cartItem.sku.product.id,
-                    productTranslations: cartItem.sku.product.productTranslations.map((translation) => {
-                      return {
-                        id: translation.id,
-                        name: translation.name,
-                        description: translation.description,
-                        languageId: translation.languageId,
-                      };
-                    }),
-                  };
-                }),
-              },
-              products: {
-                connect: item.cartItemIds.map((cartItemId) => {
-                  const cartItem = cartItemMap.get(cartItemId)!;
-                  return {
-                    id: cartItem.sku.product.id,
-                  };
-                }),
-              },
+      const orders: CreateOrderResType['orders'] = [];
+      for (const item of body) {
+        const order = await tx.order.create({
+          data: {
+            userId,
+            status: OrderStatus.PENDING_PAYMENT,
+            receiver: item.receiver,
+            createdById: userId,
+            shopId: item.shopId,
+            paymentId: payment.id,
+            items: {
+              create: item.cartItemIds.map((cartItemId) => {
+                const cartItem = cartItemMap.get(cartItemId)!;
+                return {
+                  productName: cartItem.sku.product.name,
+                  skuPrice: cartItem.sku.price,
+                  image: cartItem.sku.image,
+                  skuId: cartItem.sku.id,
+                  skuValue: cartItem.sku.value,
+                  quantity: cartItem.quantity,
+                  productId: cartItem.sku.product.id,
+                  productTranslations: cartItem.sku.product.productTranslations.map((translation) => {
+                    return {
+                      id: translation.id,
+                      name: translation.name,
+                      description: translation.description,
+                      languageId: translation.languageId,
+                    };
+                  }),
+                };
+              }),
             },
-          }),
-        ),
-      );
-      const cartItem$ = tx.cartItem.deleteMany({
+            products: {
+              connect: item.cartItemIds.map((cartItemId) => {
+                const cartItem = cartItemMap.get(cartItemId)!;
+                return {
+                  id: cartItem.sku.product.id,
+                };
+              }),
+            },
+          },
+        });
+        orders.push(order);
+      }
+
+      await tx.cartItem.deleteMany({
         where: {
           id: {
             in: allBodyCartItemIds,
           },
         },
       });
-      const sku$ = Promise.all(
-        cartItems.map((item) =>
-          tx.sKU.update({
+      for (const item of cartItems) {
+        await tx.sKU
+          .update({
             where: {
               id: item.sku.id,
+              updatedAt: item.sku.updatedAt, // Đảm bảo không có ai cập nhật SKU trong khi chúng ta đang xử lý
+              stock: {
+                gte: item.quantity, // Đảm bảo số lượng tồn kho đủ để trừ
+              },
             },
             data: {
               stock: {
                 decrement: item.quantity,
               },
             },
-          }),
-        ),
-      );
-      const addCancelPaymentJob$ = this.orderProducer.addCancelPaymentJob(payment.id);
+          })
+          .catch((e) => {
+            if (isNotFoundPrismaError(e)) {
+              throw new ConflictException('Version conflict exception');
+            }
+            throw e;
+          });
+      }
 
-      const [orders] = await Promise.all([orders$, cartItem$, sku$, addCancelPaymentJob$]);
+      // const [orders] = await Promise.all([orders$, cartItem$, sku$]);
+      await this.orderProducer.addCancelPaymentJob(payment.id);
       return [payment.id, orders];
     });
     return {
