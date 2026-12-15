@@ -10,8 +10,10 @@ import { OrderStatus } from 'src/shared/constants/order.constant';
 import { isUniqueConstraintPrismaError } from 'src/shared/helpers';
 import { PaginationQueryType } from 'src/shared/models/request.model';
 import { PrismaService } from 'src/shared/services/prisma.service';
+import { SerializeAll } from 'src/shared/decorators/serialize.decorator';
 
 @Injectable()
+@SerializeAll()
 export class ReviewRepository {
   constructor(private readonly prismaService: PrismaService) {}
 
@@ -52,7 +54,7 @@ export class ReviewRepository {
       page: pagination.page,
       limit: pagination.limit,
       totalPages: Math.ceil(totalItems / pagination.limit),
-    };
+    } as any;
   }
 
   private async validateOrder({ orderId, userId }: { orderId: number; userId: number }) {
@@ -133,7 +135,7 @@ export class ReviewRepository {
         ...review,
         medias: reviewMedias,
       };
-    });
+    }) as any;
   }
 
   async update({
@@ -198,6 +200,6 @@ export class ReviewRepository {
         ...review,
         medias: reviewMedias,
       };
-    });
+    }) as any;
   }
 }

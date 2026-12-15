@@ -14,7 +14,7 @@ import {
   SendOTPBodyDTO,
   TwoFactorSetupResDTO,
 } from './auth.dto';
-import { ZodSerializerDto } from 'nestjs-zod';
+import { ZodResponse } from 'nestjs-zod';
 import { UserAgent } from 'src/shared/decorators/user-agent.decorator';
 import { MessageResDTO } from 'src/shared/dtos/response.dto';
 import { Public } from 'src/shared/decorators/auth.decorator';
@@ -33,7 +33,7 @@ export class AuthController {
 
   @Post('/register')
   @Public() // mặc định guard là AuthGuard (Bearer token)
-  @ZodSerializerDto(RegisterResDTO)
+  @ZodResponse({ type: RegisterResDTO, status: 201 })
   handleRegister(@Body() body: RegisterBodyDTO) {
     return this.authService.register(body);
   }
@@ -46,21 +46,21 @@ export class AuthController {
 
   @Post('/login')
   @Public()
-  @ZodSerializerDto(LoginResDTO)
+  @ZodResponse({ type: LoginResDTO, status: 201 })
   handleLogin(@Body() body: LoginBodyDTO, @UserAgent() userAgent: string, @Ip() ip: string) {
     return this.authService.login({ ...body, userAgent, ip });
   }
 
   @Post('/refresh-token')
   @Public()
-  @ZodSerializerDto(RefreshTokenResDTO)
+  @ZodResponse({ type: RefreshTokenResDTO, status: 200 })
   @HttpCode(HttpStatus.OK)
   handleRefreshToken(@Body() body: RefreshTokenBodyDTO, @UserAgent() userAgent: string, @Ip() ip: string) {
     return this.authService.refreshToken({ refreshToken: body.refreshToken, userAgent, ip });
   }
 
   @Post('/logout')
-  @ZodSerializerDto(MessageResDTO)
+  @ZodResponse({ type: MessageResDTO, status: 200 })
   @HttpCode(HttpStatus.OK)
   handleLogout(@Body() body: LogoutBodyDTO) {
     return this.authService.logout(body.refreshToken);
@@ -68,7 +68,7 @@ export class AuthController {
 
   @Get('/google-link')
   @Public()
-  @ZodSerializerDto(GetAuthorizationUrlResDTO)
+  @ZodResponse({ type: GetAuthorizationUrlResDTO })
   handleGetAuthorizationUrl(@UserAgent() userAgent: string, @Ip() ip: string) {
     return this.googleService.getAuthorizationUrl({ userAgent, ip });
   }
@@ -92,19 +92,19 @@ export class AuthController {
 
   @Post('/forgot-password')
   @Public()
-  @ZodSerializerDto(MessageResDTO)
+  @ZodResponse({ type: MessageResDTO, status: 201 })
   handleForgotPassword(@Body() body: ForgotPasswordBodyDTO) {
     return this.authService.forgotPassword(body);
   }
 
   @Post('/2fa/setup')
-  @ZodSerializerDto(TwoFactorSetupResDTO)
+  @ZodResponse({ type: TwoFactorSetupResDTO, status: 201 })
   handleSetupTwoFactorAuth(@Body() _: EmptyBodyDTO, @User('userId') userId: number) {
     return this.authService.setupTwoFactorAuth(userId);
   }
 
   @Post('/2fa/disable')
-  @ZodSerializerDto(MessageResDTO)
+  @ZodResponse({ type: MessageResDTO, status: 201 })
   handleDisableTwoFactorAuth(@Body() body: DisableTwoFactorBodyDTO, @User('userId') userId: number) {
     return this.authService.disableTwoFactorAuth({ ...body, userId });
   }

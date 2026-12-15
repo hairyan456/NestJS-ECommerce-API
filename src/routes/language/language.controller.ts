@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
-import { ZodSerializerDto } from 'nestjs-zod';
+import { ZodResponse } from 'nestjs-zod';
 import {
   CreateLanguageBodyDTO,
   GetLanguageDetailResDTO,
@@ -16,19 +16,19 @@ export class LanguageController {
   constructor(private readonly languageService: LanguageService) {}
 
   @Get()
-  @ZodSerializerDto(GetLanguagesResDTO)
+  @ZodResponse({ type: GetLanguagesResDTO })
   findAll() {
     return this.languageService.findAll();
   }
 
   @Get(':languageId')
-  @ZodSerializerDto(GetLanguageDetailResDTO)
+  @ZodResponse({ type: GetLanguageDetailResDTO })
   findById(@Param() params: GetLanguageParamsDTO) {
     return this.languageService.findById(params.languageId);
   }
 
   @Post()
-  @ZodSerializerDto(GetLanguageDetailResDTO)
+  @ZodResponse({ type: GetLanguageDetailResDTO, status: 201 })
   create(@Body() body: CreateLanguageBodyDTO, @User('userId') userId: number) {
     return this.languageService.create({
       data: body,
@@ -40,7 +40,7 @@ export class LanguageController {
   // Kiểm tra soft delete: Theo nguyên tắc chung của soft delete, không nên cho phép cập nhật bản ghi đã bị xóa trừ khi có yêu cầu đặc biệt (ví dụ: khôi phục hoặc chỉnh sửa dữ liệu lịch sử).
 
   @Put(':languageId')
-  @ZodSerializerDto(GetLanguageDetailResDTO)
+  @ZodResponse({ type: GetLanguageDetailResDTO })
   update(@Body() body: UpdateLanguageBodyDTO, @Param() params: GetLanguageParamsDTO, @User('userId') userId: number) {
     return this.languageService.update({
       data: body,
@@ -50,7 +50,7 @@ export class LanguageController {
   }
 
   @Delete(':languageId')
-  @ZodSerializerDto(MessageResDTO)
+  @ZodResponse({ type: MessageResDTO })
   delete(@Param() params: GetLanguageParamsDTO) {
     return this.languageService.delete(params.languageId);
   }

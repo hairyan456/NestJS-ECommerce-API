@@ -6,8 +6,10 @@ import {
 } from 'src/routes/product/product-translation/product-translation.model';
 import { ProductTranslationType } from 'src/shared/models/shared-product-translation.model';
 import { PrismaService } from 'src/shared/services/prisma.service';
+import { SerializeAll } from 'src/shared/decorators/serialize.decorator';
 
 @Injectable()
+@SerializeAll()
 export class ProductTranslationRepo {
   constructor(private prismaService: PrismaService) {}
 
@@ -17,7 +19,7 @@ export class ProductTranslationRepo {
         id,
         deletedAt: null,
       },
-    });
+    }) as any;
   }
 
   create({
@@ -32,7 +34,7 @@ export class ProductTranslationRepo {
         ...data,
         createdById,
       },
-    });
+    }) as any;
   }
 
   update({
@@ -53,7 +55,7 @@ export class ProductTranslationRepo {
         ...data,
         updatedById,
       },
-    });
+    }) as any;
   }
 
   delete(
@@ -66,7 +68,7 @@ export class ProductTranslationRepo {
     },
     isHard?: boolean,
   ): Promise<ProductTranslationType> {
-    return isHard
+    return (isHard
       ? this.prismaService.productTranslation.delete({
           where: {
             id,
@@ -81,6 +83,6 @@ export class ProductTranslationRepo {
             deletedAt: new Date(),
             deletedById,
           },
-        });
+        })) as any;
   }
 }

@@ -60,7 +60,7 @@ export class AuthService {
       ]);
     }
     // nếu có OTP nhưng đã hết hạn
-    if (verificationCode.expiresAt < new Date()) {
+    if (new Date(verificationCode.expiresAt) < new Date()) {
       throw new UnprocessableEntityException([
         {
           message: 'Mã OTP đã hết hạn',
@@ -139,7 +139,7 @@ export class AuthService {
       email: body.email,
       type: body.type,
       code: otpCode,
-      expiresAt: addMilliseconds(new Date(), Number(ms(envConfig.OTP_EXPIRES_IN))),
+      expiresAt: addMilliseconds(new Date(), Number(ms(envConfig.OTP_EXPIRES_IN))).toISOString(),
     });
 
     // 3. Gửi mã OTP qua mail

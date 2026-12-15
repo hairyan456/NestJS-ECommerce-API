@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
-import { ZodSerializerDto } from 'nestjs-zod';
+import { ZodResponse } from 'nestjs-zod';
 import {
   CreateBrandBodyDTO,
   GetBrandDetailResDTO,
@@ -19,20 +19,20 @@ export class BrandController {
 
   @Get()
   @Public()
-  @ZodSerializerDto(GetBrandsResDTO)
+  @ZodResponse({ type: GetBrandsResDTO })
   list(@Query() query: PaginationQueryDTO) {
     return this.brandService.list(query);
   }
 
   @Get(':brandId')
   @Public()
-  @ZodSerializerDto(GetBrandDetailResDTO)
+  @ZodResponse({ type: GetBrandDetailResDTO })
   findById(@Param() params: GetBrandParamsDTO) {
     return this.brandService.findById(params.brandId);
   }
 
   @Post()
-  @ZodSerializerDto(GetBrandDetailResDTO)
+  @ZodResponse({ type: GetBrandDetailResDTO, status: 201 })
   create(@Body() body: CreateBrandBodyDTO, @User('userId') userId: number) {
     return this.brandService.create({
       data: body,
@@ -41,7 +41,7 @@ export class BrandController {
   }
 
   @Put(':brandId')
-  @ZodSerializerDto(GetBrandDetailResDTO)
+  @ZodResponse({ type: GetBrandDetailResDTO })
   update(@Body() body: UpdateBrandBodyDTO, @Param() params: GetBrandParamsDTO, @User('userId') userId: number) {
     return this.brandService.update({
       data: body,
@@ -51,7 +51,7 @@ export class BrandController {
   }
 
   @Delete(':brandId')
-  @ZodSerializerDto(MessageResDTO)
+  @ZodResponse({ type: MessageResDTO })
   delete(@Param() params: GetBrandParamsDTO, @User('userId') userId: number) {
     return this.brandService.delete({
       id: params.brandId,

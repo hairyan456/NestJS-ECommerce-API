@@ -1,5 +1,5 @@
 import { UnprocessableEntityException } from '@nestjs/common';
-import { createZodValidationPipe } from 'nestjs-zod';
+import { createZodValidationPipe, ZodValidationPipe } from 'nestjs-zod';
 import { ZodError } from 'zod';
 
 /**
@@ -9,14 +9,14 @@ import { ZodError } from 'zod';
  * - Convert err.path thành string "field.subfield"
  */
 
-const CustomZodValidationPipe = createZodValidationPipe({
+const CustomZodValidationPipe: typeof ZodValidationPipe = createZodValidationPipe({
   // provide custom validation exception factory
   createValidationException: (error: ZodError) => {
     return new UnprocessableEntityException(
-      error.errors.map((err) => {
+      error.issues.map((issue) => {
         return {
-          ...err,
-          path: err.path.join('.'),
+          ...issue,
+          path: issue.path.join('.'),
         };
       }),
     );

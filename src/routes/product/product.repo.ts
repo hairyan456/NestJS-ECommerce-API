@@ -9,8 +9,10 @@ import {
 import { ALL_LANGUAGE_CODE, OrderByType, SortBy, SortByType } from 'src/shared/constants/other.constant';
 import { ProductType } from 'src/shared/models/shared-product.model';
 import { PrismaService } from 'src/shared/services/prisma.service';
+import { SerializeAll } from 'src/shared/decorators/serialize.decorator';
 
 @Injectable()
+@SerializeAll()
 export class ProductRepo {
   constructor(private readonly prismaService: PrismaService) {}
 
@@ -129,7 +131,7 @@ export class ProductRepo {
       page: page,
       limit: limit,
       totalPages: Math.ceil(totalItems / limit),
-    };
+    } as any;
   }
 
   findById(productId: number): Promise<ProductType | null> {
@@ -138,7 +140,7 @@ export class ProductRepo {
         id: productId,
         deletedAt: null,
       },
-    });
+    }) as any;
   }
 
   getDetail({
@@ -196,7 +198,7 @@ export class ProductRepo {
           },
         },
       },
-    });
+    }) as any;
   }
 
   create({
@@ -248,7 +250,7 @@ export class ProductRepo {
           },
         },
       },
-    });
+    }) as any;
   }
 
   async update({
@@ -349,7 +351,7 @@ export class ProductRepo {
       }),
     ]);
 
-    return product;
+    return product as any;
   }
 
   async delete(
@@ -367,7 +369,7 @@ export class ProductRepo {
         where: {
           id,
         },
-      });
+      }) as any;
     }
     const now = new Date();
     const [product] = await Promise.all([
@@ -402,6 +404,6 @@ export class ProductRepo {
         },
       }),
     ]);
-    return product;
+    return product as any;
   }
 }

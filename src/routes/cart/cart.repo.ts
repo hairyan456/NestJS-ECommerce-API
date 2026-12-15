@@ -19,8 +19,10 @@ import { ALL_LANGUAGE_CODE } from 'src/shared/constants/other.constant';
 import { isNotFoundPrismaError } from 'src/shared/helpers';
 import { SKUSchemaType } from 'src/shared/models/shared-sku.model';
 import { PrismaService } from 'src/shared/services/prisma.service';
+import { SerializeAll } from 'src/shared/decorators/serialize.decorator';
 
 @Injectable()
+@SerializeAll()
 export class CartRepo {
   constructor(private readonly prismaService: PrismaService) {}
 
@@ -75,7 +77,7 @@ export class CartRepo {
     ) {
       throw ProductNotFoundException;
     }
-    return sku;
+    return sku as any;
   }
 
   async list({
@@ -143,7 +145,7 @@ export class CartRepo {
       limit,
       page,
       totalPages: Math.ceil(totalGroups / limit),
-    };
+    } as any;
   }
 
   // Hàm list có sử dụng thư viện PostgreSQL để gom nhóm, tối ưu hơn
@@ -275,7 +277,7 @@ export class CartRepo {
         skuId: body.skuId,
         quantity: body.quantity,
       },
-    });
+    }) as any;
   }
 
   async update({
@@ -310,7 +312,7 @@ export class CartRepo {
           throw NotFoundCartItemException;
         }
         throw error;
-      });
+      }) as any;
   }
 
   delete(userId: number, body: DeleteCartBodyType): Promise<{ count: number }> {
@@ -321,6 +323,6 @@ export class CartRepo {
         },
         userId,
       },
-    });
+    }) as any;
   }
 }

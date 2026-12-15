@@ -7,8 +7,10 @@ import {
   UpdatePermissionBodyType,
 } from 'src/routes/permission/permission.model';
 import { PrismaService } from 'src/shared/services/prisma.service';
+import { SerializeAll } from 'src/shared/decorators/serialize.decorator';
 
 @Injectable()
+@SerializeAll()
 export class PermissionRepo {
   constructor(private prismaService: PrismaService) {}
 

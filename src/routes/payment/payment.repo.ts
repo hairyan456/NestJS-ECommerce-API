@@ -7,8 +7,10 @@ import { PREFIX_PAYMENT_CODE } from 'src/shared/constants/other.constant';
 import { PaymentStatus } from 'src/shared/constants/payment.constant';
 import { OrderIncludeProductSKUSnapshotType } from 'src/shared/models/shared-order.model';
 import { PrismaService } from 'src/shared/services/prisma.service';
+import { SerializeAll } from 'src/shared/decorators/serialize.decorator';
 
 @Injectable()
+@SerializeAll()
 export class PaymentRepo {
   constructor(
     private readonly prismaService: PrismaService,

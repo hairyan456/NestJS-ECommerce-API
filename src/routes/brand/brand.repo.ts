@@ -9,8 +9,10 @@ import {
 import { ALL_LANGUAGE_CODE } from 'src/shared/constants/other.constant';
 import { PaginationQueryType } from 'src/shared/models/request.model';
 import { PrismaService } from 'src/shared/services/prisma.service';
+import { SerializeAll } from 'src/shared/decorators/serialize.decorator';
 
 @Injectable()
+@SerializeAll()
 export class BrandRepo {
   constructor(private prismaService: PrismaService) {}
 
@@ -45,7 +47,7 @@ export class BrandRepo {
       page: pagination.page,
       limit: pagination.limit,
       totalPages: Math.ceil(totalItems / pagination.limit),
-    };
+    } as any;
   }
 
   findById(id: number, languageId: string): Promise<BrandIncludeTranslationType | null> {
@@ -59,7 +61,7 @@ export class BrandRepo {
           where: languageId === ALL_LANGUAGE_CODE ? { deletedAt: null } : { deletedAt: null, languageId },
         },
       },
-    });
+    }) as any;
   }
 
   create({
@@ -79,7 +81,7 @@ export class BrandRepo {
           where: { deletedAt: null },
         },
       },
-    });
+    }) as any;
   }
 
   update({
@@ -105,7 +107,7 @@ export class BrandRepo {
           where: { deletedAt: null },
         },
       },
-    });
+    }) as any;
   }
 
   delete(
@@ -118,7 +120,7 @@ export class BrandRepo {
     },
     isHard?: boolean,
   ): Promise<BrandType> {
-    return isHard
+    return (isHard
       ? this.prismaService.brand.delete({
           where: {
             id,
@@ -133,6 +135,6 @@ export class BrandRepo {
             deletedAt: new Date(),
             deletedById,
           },
-        });
+        })) as any;
   }
 }

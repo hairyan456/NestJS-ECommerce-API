@@ -12,7 +12,7 @@ import {
 } from 'src/routes/review/review.dto';
 import { PaginationQueryDTO } from 'src/shared/dtos/request.dto';
 import { Public } from 'src/shared/decorators/auth.decorator';
-import { ZodSerializerDto } from 'nestjs-zod';
+import { ZodResponse } from 'nestjs-zod';
 
 @Controller('reviews')
 export class ReviewController {
@@ -20,19 +20,19 @@ export class ReviewController {
 
   @Public()
   @Get('/products/:productId')
-  @ZodSerializerDto(GetReviewsDTO)
+  @ZodResponse({ type: GetReviewsDTO })
   getReviews(@Param() params: GetReviewsParamsDTO, @Query() pagination: PaginationQueryDTO) {
     return this.reviewService.list(params.productId, pagination);
   }
 
   @Post()
-  @ZodSerializerDto(CreateReviewResDTO)
+  @ZodResponse({ type: CreateReviewResDTO, status: 201 })
   updateReview(@Body() body: CreateReviewBodyDTO, @User('userId') userId: number) {
     return this.reviewService.create(userId, body);
   }
 
   @Put(':reviewId')
-  @ZodSerializerDto(UpdateReviewResDTO)
+  @ZodResponse({ type: UpdateReviewResDTO })
   changePassword(
     @Body() body: UpdateReviewBodyDTO,
     @User('userId') userId: number,

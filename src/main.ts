@@ -3,7 +3,7 @@ import { AppModule } from './app.module';
 import envConfig from './shared/config';
 import { WebsocketAdapter } from 'src/websockets/websocket.adapter';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { patchNestJsSwagger } from 'nestjs-zod';
+import { cleanupOpenApiDoc } from 'nestjs-zod';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 
@@ -33,9 +33,6 @@ async function bootstrap() {
   // Global Logging  (nếu cần log body mỗi khi gọi API thì ON lại)
   // app.useGlobalInterceptors(new LoggingInterceptor());
 
-  // Swagger
-  patchNestJsSwagger(); // cho nestjs-zod
-
   const config = new DocumentBuilder()
     .setTitle('Ecommerce API')
     .setDescription('The API for the ecommerce application')
@@ -50,7 +47,7 @@ async function bootstrap() {
     )
     .build();
   const documentFactory = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api', app, documentFactory, {
+  SwaggerModule.setup('api', app, cleanupOpenApiDoc(documentFactory), {
     swaggerOptions: {
       persistAuthorization: true,
     },

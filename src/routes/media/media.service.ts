@@ -18,7 +18,7 @@ export class MediaService {
             contentType: file.mimetype,
           })
           .then((res) => {
-            return { url: res.Location };
+            return { url: res.Location! };
           });
       }),
     );

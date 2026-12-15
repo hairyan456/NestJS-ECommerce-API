@@ -6,8 +6,10 @@ import {
   UpdateBrandTranslationBodyType,
 } from 'src/routes/brand/brand-translation/brand-translation.model';
 import { PrismaService } from 'src/shared/services/prisma.service';
+import { SerializeAll } from 'src/shared/decorators/serialize.decorator';
 
 @Injectable()
+@SerializeAll()
 export class BrandTranslationRepo {
   constructor(private prismaService: PrismaService) {}
 
@@ -17,7 +19,7 @@ export class BrandTranslationRepo {
         id,
         deletedAt: null,
       },
-    });
+    }) as any;
   }
 
   create({
@@ -32,7 +34,7 @@ export class BrandTranslationRepo {
         ...data,
         createdById,
       },
-    });
+    }) as any;
   }
 
   update({
@@ -53,7 +55,7 @@ export class BrandTranslationRepo {
         ...data,
         updatedById,
       },
-    });
+    }) as any;
   }
 
   delete(
@@ -66,7 +68,7 @@ export class BrandTranslationRepo {
     },
     isHard?: boolean,
   ): Promise<BrandTranslationType> {
-    return isHard
+    return (isHard
       ? this.prismaService.brandTranslation.delete({
           where: {
             id,
@@ -81,6 +83,6 @@ export class BrandTranslationRepo {
             deletedAt: new Date(),
             deletedById,
           },
-        });
+        })) as any;
   }
 }

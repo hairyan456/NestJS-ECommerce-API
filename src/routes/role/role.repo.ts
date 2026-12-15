@@ -8,8 +8,10 @@ import {
 } from 'src/routes/role/role.model';
 import { RoleType } from 'src/shared/models/shared-role.model';
 import { PrismaService } from 'src/shared/services/prisma.service';
+import { SerializeAll } from 'src/shared/decorators/serialize.decorator';
 
 @Injectable()
+@SerializeAll()
 export class RoleRepo {
   constructor(private prismaService: PrismaService) {}
 
@@ -72,7 +74,7 @@ export class RoleRepo {
     id: number;
     updatedById: number;
     data: UpdateRoleBodyType;
-  }): Promise<RoleType> {
+  }): Promise<RoleWithPermissionsType> {
     // Kiểm tra nếu có permissionId nào đã được soft_delete thì không cho phép cập nhật
     if (data.permissionIds.length > 0) {
       const permissions = await this.prismaService.permission.findMany({
@@ -110,7 +112,7 @@ export class RoleRepo {
           },
         },
       },
-    });
+    }) as any;
   }
 
   delete(

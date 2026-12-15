@@ -2,7 +2,7 @@ import { Body, Controller, Get, Put } from '@nestjs/common';
 import { ProfileService } from './profile.service';
 import { ChangePasswordBodyDTO, UpdateMeBodyDTO } from 'src/routes/profile/profile.dto';
 import { MessageResDTO } from 'src/shared/dtos/response.dto';
-import { ZodSerializerDto } from 'nestjs-zod';
+import { ZodResponse } from 'nestjs-zod';
 import { GetUserProfileResDTO, UpdateProfileResDTO } from 'src/shared/dtos/shared-user.dto';
 import { User } from 'src/shared/decorators/user.decorator';
 
@@ -11,13 +11,13 @@ export class ProfileController {
   constructor(private readonly profileService: ProfileService) {}
 
   @Get()
-  @ZodSerializerDto(GetUserProfileResDTO)
+  @ZodResponse({ type: GetUserProfileResDTO })
   getProfile(@User('userId') userId: number) {
     return this.profileService.getProfile(userId);
   }
 
   @Put()
-  @ZodSerializerDto(UpdateProfileResDTO)
+  @ZodResponse({ type: UpdateProfileResDTO })
   updateProfile(@Body() body: UpdateMeBodyDTO, @User('userId') userId: number) {
     return this.profileService.updateProfile({
       userId,
@@ -26,7 +26,7 @@ export class ProfileController {
   }
 
   @Put('change-password')
-  @ZodSerializerDto(MessageResDTO)
+  @ZodResponse({ type: MessageResDTO })
   changePassword(@Body() body: ChangePasswordBodyDTO, @User('userId') userId: number) {
     return this.profileService.changePassword({
       userId,

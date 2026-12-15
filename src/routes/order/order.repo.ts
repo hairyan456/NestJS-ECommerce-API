@@ -22,8 +22,10 @@ import { OrderProducer } from 'src/routes/order/order.producer';
 import { isNotFoundPrismaError } from 'src/shared/helpers';
 import { redlock } from 'src/shared/redis';
 import { PrismaService } from 'src/shared/services/prisma.service';
+import { SerializeAll } from 'src/shared/decorators/serialize.decorator';
 
 @Injectable()
+@SerializeAll()
 export class OrderRepo {
   constructor(
     private readonly prismaService: PrismaService,
@@ -61,7 +63,7 @@ export class OrderRepo {
       limit,
       totalItems,
       totalPages: Math.ceil(totalItems / limit),
-    };
+    } as any;
   }
 
   async create(userId: number, body: CreateOrderBodyType): Promise<CreateOrderResType> {
@@ -202,7 +204,7 @@ export class OrderRepo {
               },
             },
           });
-          orders.push(order);
+          orders.push(order as any);
         }
 
         await tx.cartItem.deleteMany({
@@ -265,7 +267,7 @@ export class OrderRepo {
     if (!order) {
       throw OrderNotFoundException;
     }
-    return order;
+    return order as any;
   }
 
   async cancel(userId: number, orderId: number): Promise<CancelOrderResType> {
@@ -291,7 +293,7 @@ export class OrderRepo {
           updatedById: userId,
         },
       });
-      return updatedOrder;
+      return updatedOrder as any;
     } catch (error) {
       if (isNotFoundPrismaError(error)) {
         throw OrderNotFoundException;

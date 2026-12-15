@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
-import { ZodSerializerDto } from 'nestjs-zod';
+import { ZodResponse } from 'nestjs-zod';
 import {
   CreateUserBodyDTO,
   CreateUserResDTO,
@@ -21,7 +21,7 @@ export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Get()
-  @ZodSerializerDto(GetUsersResDTO)
+  @ZodResponse({ type: GetUsersResDTO })
   list(@Query() query: GetUsersQueryDTO) {
     return this.userService.list({
       page: query.page,
@@ -30,13 +30,13 @@ export class UserController {
   }
 
   @Get(':userId')
-  @ZodSerializerDto(GetUserProfileResDTO)
+  @ZodResponse({ type: GetUserProfileResDTO })
   findById(@Param() params: GetUserParamsDTO) {
     return this.userService.findById(params.userId);
   }
 
   @Post()
-  @ZodSerializerDto(CreateUserResDTO)
+  @ZodResponse({ type: CreateUserResDTO, status: 201 })
   create(
     @Body() body: CreateUserBodyDTO,
     @User('userId') userId: number,
@@ -50,7 +50,7 @@ export class UserController {
   }
 
   @Put(':userId')
-  @ZodSerializerDto(UpdateProfileResDTO)
+  @ZodResponse({ type: UpdateProfileResDTO })
   update(
     @Body() body: UpdateUserBodyDTO,
     @Param() params: GetUserParamsDTO,
@@ -66,7 +66,7 @@ export class UserController {
   }
 
   @Delete(':userId')
-  @ZodSerializerDto(MessageResDTO)
+  @ZodResponse({ type: MessageResDTO })
   delete(
     @Param() params: GetUserParamsDTO,
     @User('userId') userId: number,

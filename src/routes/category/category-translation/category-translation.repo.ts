@@ -6,8 +6,10 @@ import {
   UpdateCategoryTranslationBodyType,
 } from 'src/routes/category/category-translation/category-translation.model';
 import { PrismaService } from 'src/shared/services/prisma.service';
+import { SerializeAll } from 'src/shared/decorators/serialize.decorator';
 
 @Injectable()
+@SerializeAll()
 export class CategoryTranslationRepo {
   constructor(private prismaService: PrismaService) {}
 

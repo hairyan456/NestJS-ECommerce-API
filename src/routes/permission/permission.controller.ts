@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
-import { ZodSerializerDto } from 'nestjs-zod';
+import { ZodResponse } from 'nestjs-zod';
 import {
   CreatePermissionBodyDTO,
   GetPermissionDetailResDTO,
@@ -17,7 +17,7 @@ export class PermissionController {
   constructor(private readonly permissionService: PermissionService) {}
 
   @Get()
-  @ZodSerializerDto(GetPermissionsResDTO)
+  @ZodResponse({ type: GetPermissionsResDTO })
   list(@Query() query: GetPermissionsQueryDTO) {
     return this.permissionService.list({
       page: query.page,
@@ -26,13 +26,13 @@ export class PermissionController {
   }
 
   @Get(':permissionId')
-  @ZodSerializerDto(GetPermissionDetailResDTO)
+  @ZodResponse({ type: GetPermissionDetailResDTO })
   findById(@Param() params: GetPermissionParamsDTO) {
     return this.permissionService.findById(params.permissionId);
   }
 
   @Post()
-  @ZodSerializerDto(GetPermissionDetailResDTO)
+  @ZodResponse({ type: GetPermissionDetailResDTO, status: 201 })
   create(@Body() body: CreatePermissionBodyDTO, @User('userId') userId: number) {
     return this.permissionService.create({
       data: body,
@@ -41,7 +41,7 @@ export class PermissionController {
   }
 
   @Put(':permissionId')
-  @ZodSerializerDto(GetPermissionDetailResDTO)
+  @ZodResponse({ type: GetPermissionDetailResDTO })
   update(
     @Body() body: UpdatePermissionBodyDTO,
     @Param() params: GetPermissionParamsDTO,
@@ -55,7 +55,7 @@ export class PermissionController {
   }
 
   @Delete(':permissionId')
-  @ZodSerializerDto(MessageResDTO)
+  @ZodResponse({ type: MessageResDTO })
   delete(@Param() params: GetPermissionParamsDTO, @User('userId') userId: number) {
     return this.permissionService.delete({
       id: params.permissionId,

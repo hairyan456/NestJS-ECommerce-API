@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { CreateLanguageBodyType, LanguageType, UpdateLanguageBodyType } from 'src/routes/language/language.model';
 import { PrismaService } from 'src/shared/services/prisma.service';
+import { SerializeAll } from 'src/shared/decorators/serialize.decorator';
 
 @Injectable()
+@SerializeAll()
 export class LanguageRepository {
   constructor(private prismaService: PrismaService) {}
 
@@ -11,7 +13,7 @@ export class LanguageRepository {
       where: {
         deletedAt: null,
       },
-    });
+    }) as any;
   }
 
   findById(id: string): Promise<LanguageType | null> {
@@ -20,7 +22,7 @@ export class LanguageRepository {
         id,
         deletedAt: null,
       },
-    });
+    }) as any;
   }
 
   create({ createdById, data }: { createdById: number; data: CreateLanguageBodyType }): Promise<LanguageType> {
@@ -29,7 +31,7 @@ export class LanguageRepository {
         ...data,
         createdById,
       },
-    });
+    }) as any;
   }
 
   update({
@@ -50,11 +52,11 @@ export class LanguageRepository {
         ...data,
         updatedById,
       },
-    });
+    }) as any;
   }
 
   delete(id: string, isHard?: boolean): Promise<LanguageType> {
-    return isHard
+    return (isHard
       ? this.prismaService.language.delete({
           where: {
             id,
@@ -68,6 +70,6 @@ export class LanguageRepository {
           data: {
             deletedAt: new Date(),
           },
-        });
+        })) as any;
   }
 }
