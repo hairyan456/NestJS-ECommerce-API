@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { OrderStatus, PaymentStatus, Prisma } from '@prisma/client';
 import {
   NotFoundCartItemException,
@@ -213,21 +213,28 @@ export class OrderRepo {
           },
         });
         for (const item of cartItems) {
-          await tx.sKU.update({
-            where: {
-              id: item.sku.id,
-              // --- Optimistic Lock --- (Thay bằng RedLock)
-              // updatedAt: item.sku.updatedAt, // Đảm bảo không có ai cập nhật SKU trong khi chúng ta đang xử lý
-              // stock: {
-              //   gte: item.quantity, // Đảm bảo số lượng tồn kho đủ để trừ
-              // },
-            },
-            data: {
-              stock: {
-                decrement: item.quantity,
+          await tx.sKU
+            .update({
+              where: {
+                id: item.sku.id,
+                // --- Optimistic Lock --- (Dự phòng cho RedLock)
+                updatedAt: item.sku.updatedAt, // Đảm bảo không có ai cập nhật SKU trong khi chúng ta đang xử lý
+                stock: {
+                  gte: item.quantity, // Đảm bảo số lượng tồn kho đủ để trừ
+                },
               },
-            },
-          });
+              data: {
+                stock: {
+                  decrement: item.quantity,
+                },
+              },
+            })
+            .catch((e) => {
+              if (isNotFoundPrismaError(e)) {
+                throw new ConflictException('Version conflict exception');
+              }
+              throw e;
+            });
         }
 
         // const [orders] = await Promise.all([orders$, cartItem$, sku$]);
